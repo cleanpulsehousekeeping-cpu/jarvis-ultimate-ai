@@ -5,6 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
+<meta name="description" content="JARVIS Ultimate personal AI dashboard.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>JARVIS Ultimate AI</title>
 
 <style>
@@ -97,6 +103,8 @@ input {
 }
 .small {font-size:12px;color:var(--muted)}
 footer {text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:600px){header{padding:14px;align-items:flex-start}header>div:last-child{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.logo{font-size:20px}main{padding:14px}.hero{padding:18px 6px}.orb{width:112px;height:112px;font-size:34px}.grid{grid-template-columns:1fr;gap:10px}.card{padding:16px}#messages{height:34vh;min-height:190px}.controls{display:grid;grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1;width:100%;min-height:48px}.controls button{min-height:46px}h1{font-size:23px;letter-spacing:2px}}
+.install-btn{display:none;margin-left:8px}
 </style>
 </head>
 
@@ -109,6 +117,7 @@ footer {text-align:center;padding:25px;color:var(--muted)}
   <div>
     <span class="status">● SYSTEM INTERFACE ONLINE</span>
     <button onclick="toggleLanguage()">বাংলা / EN</button>
+    <button class="install-btn" id="installBtn">INSTALL APP</button>
   </div>
 </header>
 
@@ -261,6 +270,11 @@ function startVoice() {
 
   recognition.start();
 }
+let installPrompt=null;
+const installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;installBtn.style.display="inline-block";});
+installBtn.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.style.display="none";});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
 </script>
 </body>
       </html>
