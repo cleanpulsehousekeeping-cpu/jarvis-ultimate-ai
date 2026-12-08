@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,270 +11,184 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>JARVIS Ultimate AI</title>
-
 <style>
-:root {
-  --bg:#07111f;
-  --panel:#101e30;
-  --panel2:#14263b;
-  --blue:#39bfff;
-  --cyan:#00e5d4;
-  --text:#eaf6ff;
-  --muted:#8ba5bb;
-  --border:#23415b;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:radial-gradient(circle at top,#102b45,var(--bg) 55%);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-}
-header {
-  padding:18px 22px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-}
-.logo {
-  color:var(--cyan);
-  font-size:23px;
-  font-weight:bold;
-  letter-spacing:3px;
-}
-.status {color:#55e6a5;font-size:12px}
-button {
-  background:var(--panel2);
-  color:var(--text);
-  border:1px solid var(--border);
-  padding:11px 16px;
-  border-radius:10px;
-  cursor:pointer;
-}
-button:hover {border-color:var(--cyan)}
-main {max-width:1100px;margin:auto;padding:22px}
-.hero {text-align:center;padding:30px 10px}
-.orb {
-  width:145px;height:145px;border-radius:50%;
-  margin:10px auto 20px;
-  display:grid;place-items:center;
-  border:2px solid var(--blue);
-  box-shadow:0 0 25px #39bfff55,inset 0 0 25px #39bfff33;
-  color:var(--cyan);font-size:42px;
-  animation:pulse 3s infinite;
-}
-@keyframes pulse {
-  50% {box-shadow:0 0 55px #39bfff88,inset 0 0 35px #39bfff55}
-}
-h1 {margin:8px 0;color:var(--blue);letter-spacing:4px}
-.muted {color:var(--muted)}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:14px;margin:22px 0;
-}
-.card {
-  background:linear-gradient(145deg,var(--panel2),var(--panel));
-  border:1px solid var(--border);
-  padding:19px;border-radius:15px;
-}
-.card h3 {color:var(--cyan);margin-top:0}
-.card p {color:var(--muted);font-size:14px;line-height:1.6}
-.chat {margin-top:20px}
-#messages {
-  height:260px;overflow:auto;
-  background:#071522;border:1px solid var(--border);
-  padding:14px;border-radius:12px;margin-bottom:12px;
-}
-.message {padding:10px 12px;margin:9px 0;border-radius:10px;line-height:1.5}
-.user {background:#123956;text-align:right}
-.jarvis {background:#142c3d}
-.controls {display:flex;gap:8px;flex-wrap:wrap}
-input {
-  flex:1;min-width:150px;
-  background:#081725;color:white;
-  border:1px solid var(--border);
-  border-radius:10px;padding:13px;
-}
-.small {font-size:12px;color:var(--muted)}
-footer {text-align:center;padding:25px;color:var(--muted)}
-@media(max-width:600px){header{padding:14px;align-items:flex-start}header>div:last-child{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.logo{font-size:20px}main{padding:14px}.hero{padding:18px 6px}.orb{width:112px;height:112px;font-size:34px}.grid{grid-template-columns:1fr;gap:10px}.card{padding:16px}#messages{height:34vh;min-height:190px}.controls{display:grid;grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1;width:100%;min-height:48px}.controls button{min-height:46px}h1{font-size:23px;letter-spacing:2px}}
-.install-btn{display:none;margin-left:8px}
+:root{--bg:#07111f;--panel:#101e30;--panel2:#14263b;--blue:#39bfff;--cyan:#00e5d4;--text:#eaf6ff;--muted:#8ba5bb;--border:#23415b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#102b45,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{color:var(--cyan);font-size:23px;font-weight:bold;letter-spacing:3px}.status{color:#55e6a5;font-size:12px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:11px 16px;border-radius:10px;cursor:pointer}button:hover{border-color:var(--cyan)}
+main{max-width:1100px;margin:auto;padding:22px}.hero{text-align:center;padding:30px 10px}
+.orb{width:145px;height:145px;border-radius:50%;margin:10px auto 20px;display:grid;place-items:center;border:2px solid var(--blue);box-shadow:0 0 25px #39bfff55,inset 0 0 25px #39bfff33;color:var(--cyan);font-size:42px;animation:pulse 3s infinite}
+@keyframes pulse{50%{box-shadow:0 0 55px #39bfff88,inset 0 0 35px #39bfff55}}h1{margin:8px 0;color:var(--blue);letter-spacing:4px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--border);padding:19px;border-radius:15px}
+.card h3{color:var(--cyan);margin-top:0}.card p{color:var(--muted);font-size:14px;line-height:1.6}
+#messages{height:260px;overflow:auto;background:#071522;border:1px solid var(--border);padding:14px;border-radius:12px;margin-bottom:12px}
+.message{padding:10px 12px;margin:9px 0;border-radius:10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user{background:#123956;text-align:right}.jarvis{background:#142c3d}
+.controls{display:flex;gap:8px;flex-wrap:wrap}input{width:100%;min-width:0;background:#081725;color:white;border:1px solid var(--border);border-radius:10px;padding:13px;margin:5px 0}
+#prompt{flex:1;min-width:150px}.small{font-size:12px;color:var(--muted)}footer{text-align:center;padding:25px;color:var(--muted)}
+.hidden{display:none!important}.login-card{max-width:480px;margin:0 auto 24px}.login-card input{display:block}.notice{min-height:20px;color:#ffd27a;font-size:13px}.install-btn{display:none}
+@media(max-width:600px){header{padding:14px;align-items:flex-start}.logo{font-size:20px}main{padding:14px}.hero{padding:18px 6px}.orb{width:112px;height:112px;font-size:34px}.grid{grid-template-columns:1fr;gap:10px}.card{padding:16px}#messages{height:34vh;min-height:190px}.controls{display:grid;grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1;width:100%;min-height:48px}.controls button{min-height:46px}h1{font-size:23px;letter-spacing:2px}}
 </style>
 </head>
-
 <body>
 <header>
-  <div>
-    <div class="logo">J.A.R.V.I.S.</div>
-    <div class="small">PERSONAL AI SYSTEM</div>
-  </div>
-  <div>
-    <span class="status">● SYSTEM INTERFACE ONLINE</span>
-    <button onclick="toggleLanguage()">বাংলা / EN</button>
-    <button class="install-btn" id="installBtn">INSTALL APP</button>
-  </div>
+  <div><div class="logo">J.A.R.V.I.S.</div><div class="small">PERSONAL AI SYSTEM</div></div>
+  <div><span class="status" id="systemStatus">● CONNECTING</span> <button onclick="toggleLanguage()">বাংলা / EN</button><button class="install-btn" id="installBtn">INSTALL APP</button></div>
 </header>
-
 <main>
   <section class="hero">
-    <div class="orb">J</div>
-    <h1>JARVIS ULTIMATE</h1>
-    <p class="muted" id="welcome">
-      Your Personal Intelligent Assistant
-    </p>
+    <div class="orb">J</div><h1>JARVIS ULTIMATE</h1>
+    <p class="muted" id="welcome">Your Personal Intelligent Assistant</p>
     <p class="small">VOICE • MEMORY • KNOWLEDGE • INTELLIGENCE</p>
   </section>
 
-  <section class="grid">
-    <div class="card">
-      <h3>🧠 AI BRAIN</h3>
-      <p id="brain">AI engine connection is the next development step.</p>
-      <span class="small">STATUS: NOT CONNECTED</span>
-    </div>
-    <div class="card">
-      <h3>🔐 OWNER SECURITY</h3>
-      <p>Owner authentication and approval controls.</p>
-      <span class="small">SECURITY SETUP PENDING</span>
-    </div>
-    <div class="card">
-      <h3>📚 KNOWLEDGE</h3>
-      <p>Future searchable knowledge library for documents and trusted sources.</p>
-      <span class="small">DATABASE NOT CONNECTED</span>
-    </div>
-    <div class="card">
-      <h3>📈 FINANCIAL INTELLIGENCE</h3>
-      <p>Future portfolio, market and risk analysis system.</p>
-      <span class="small">DATA SOURCE NOT CONNECTED</span>
-    </div>
-    <div class="card">
-      <h3>🧠 MEMORY</h3>
-      <p>Long-term memory will be added with secure database storage.</p>
-      <span class="small">NOT CONNECTED</span>
-    </div>
-    <div class="card">
-      <h3>⚙️ SELF-LEARNING</h3>
-      <p>Test, review and improve approved changes safely.</p>
-      <span class="small">DEVELOPMENT PENDING</span>
-    </div>
+  <section class="card login-card" id="loginCard">
+    <h3>🔐 OWNER LOGIN</h3>
+    <p class="small">Sign in with the authorized Owner account.</p>
+    <form id="loginForm">
+      <input id="email" type="email" autocomplete="username" placeholder="Owner email" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
+      <button id="loginBtn" type="submit">LOGIN</button>
+    </form>
+    <p class="notice" id="authStatus" role="status"></p>
   </section>
 
-  <section class="card chat">
-    <h3>💬 JARVIS COMMUNICATION</h3>
-    <div id="messages">
-      <div class="message jarvis">
-        JARVIS: Hello! My interface is ready. My AI brain is not connected yet.
+  <section id="ownerArea" class="hidden">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><strong>👑 OWNER SESSION ACTIVE</strong><p class="small" id="ownerEmail"></p></div>
+      <button id="logoutBtn">LOG OUT</button>
+    </div>
+    <section class="grid">
+      <div class="card"><h3>🧠 AI BRAIN</h3><p id="brain">Online AI connection is ready for testing.</p><span class="small" id="brainStatus">STATUS: CHECKING</span></div>
+      <div class="card"><h3>🔐 OWNER SECURITY</h3><p>Server verifies the signed-in user against the protected Owner registry.</p><span class="small">OWNER VERIFIED BY SERVER</span></div>
+      <div class="card"><h3>📚 KNOWLEDGE</h3><p>Verified-source knowledge library is planned for a later phase.</p><span class="small">NOT CONNECTED YET</span></div>
+      <div class="card"><h3>📈 FINANCIAL INTELLIGENCE</h3><p>Portfolio, market and risk analysis system.</p><span class="small">NOT CONNECTED YET</span></div>
+      <div class="card"><h3>🧠 MEMORY</h3><p>Long-term memory with secure database storage.</p><span class="small">NOT CONNECTED YET</span></div>
+      <div class="card"><h3>⚙️ SELF-LEARNING</h3><p>Test, review and improve approved changes safely.</p><span class="small">DEVELOPMENT PENDING</span></div>
+    </section>
+    <section class="card" style="margin-top:18px">
+      <h3>💬 JARVIS COMMUNICATION</h3>
+      <div id="messages"><div class="message jarvis">JARVIS: Owner verified. Online AI is ready. Ask me something.</div></div>
+      <div class="controls">
+        <input id="prompt" placeholder="Type your message..." aria-label="Message">
+        <button id="sendBtn" type="button">SEND</button>
+        <button id="voiceBtn" type="button">🎙 VOICE</button>
       </div>
-    </div>
-    <div class="controls">
-      <input id="prompt" placeholder="Type your message..." />
-      <button onclick="sendMessage()">SEND</button>
-      <button onclick="startVoice()">🎙 VOICE</button>
-    </div>
-    <p class="small" id="voiceStatus">
-      Voice input availability depends on your browser.
-    </p>
-  </section>
-
-  <section class="card" style="margin-top:18px">
-    <h3>👑 OWNER CONTROL</h3>
-    <p>Owner identity: Not configured</p>
-    <p class="small">
-      PIN, password, voice verification and device security
-      must be implemented securely before enabling Owner access.
-    </p>
+      <p class="small" id="voiceStatus">Voice input availability depends on your browser.</p>
+    </section>
   </section>
 </main>
+<footer>JARVIS ULTIMATE • PERSONAL AI PROJECT • VERSION 0.2</footer>
 
-<footer>
-  JARVIS ULTIMATE • PERSONAL AI PROJECT • VERSION 0.1
-</footer>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://domegyrrarymnesvzren.supabase.co";
+const SUPABASE_PUBLIC_KEY = "sb_publishable_FDEp--gHtLCXX7746_Q3OQ_laYyvwBe";
+const API_BASE = "https://jarvis-ultimate-ai.onrender.com";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+let currentSession = null;
 let bengali = false;
 
-function toggleLanguage() {
-  bengali = !bengali;
-  document.getElementById("welcome").textContent = bengali
-    ? "তোমার ব্যক্তিগত বুদ্ধিমান সহকারী"
-    : "Your Personal Intelligent Assistant";
-  document.getElementById("brain").textContent = bengali
-    ? "AI Brain পরবর্তী ধাপে যুক্ত করা হবে।"
-    : "AI engine connection is the next development step.";
-  document.getElementById("prompt").placeholder = bengali
-    ? "তোমার প্রশ্ন লেখো..."
-    : "Type your message...";
+function setAuthStatus(message, isError=true) {
+  const el=document.getElementById("authStatus");
+  el.textContent=message;
+  el.style.color=isError?"#ffd27a":"#55e6a5";
 }
-
-function addMessage(text, type) {
-  const box = document.getElementById("messages");
-  const div = document.createElement("div");
-  div.className = "message " + type;
-  div.textContent = text;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
+function toggleLanguage(){
+  bengali=!bengali;
+  document.getElementById("welcome").textContent=bengali?"তোমার ব্যক্তিগত বুদ্ধিমান সহকারী":"Your Personal Intelligent Assistant";
+  document.getElementById("prompt").placeholder=bengali?"তোমার প্রশ্ন লেখো...":"Type your message...";
 }
-
-function sendMessage() {
-  const input = document.getElementById("prompt");
-  const text = input.value.trim();
-  if (!text) return;
-
-  addMessage("YOU: " + text, "user");
-  input.value = "";
-
-  addMessage(
-    bengali
-      ? "JARVIS: আমার AI Brain এখনো সংযুক্ত হয়নি। পরবর্তী ধাপে এটি তৈরি করব।"
-      : "JARVIS: My AI Brain is not connected yet. We will build it next.",
-    "jarvis"
-  );
+function addMessage(text,type){
+  const box=document.getElementById("messages");
+  const div=document.createElement("div");
+  div.className="message "+type;div.textContent=text;box.appendChild(div);box.scrollTop=box.scrollHeight;
 }
-
-document.getElementById("prompt").addEventListener("keydown", e => {
-  if (e.key === "Enter") sendMessage();
-});
-
-function startVoice() {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    document.getElementById("voiceStatus").textContent =
-      "Voice recognition is not supported in this browser.";
-    return;
+async function verifyOwner(session){
+  const response=await fetch(API_BASE+"/owner",{headers:{Authorization:"Bearer "+session.access_token}});
+  if(!response.ok){
+    let detail="Owner verification failed";
+    try{const data=await response.json();detail=data.detail||detail;}catch(e){}
+    throw new Error(detail);
   }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = bengali ? "bn-IN" : "en-IN";
-  recognition.interimResults = false;
-
-  document.getElementById("voiceStatus").textContent = "Listening...";
-
-  recognition.onresult = event => {
-    document.getElementById("prompt").value =
-      event.results[0][0].transcript;
-    document.getElementById("voiceStatus").textContent = "Voice received.";
-    sendMessage();
-  };
-
-  recognition.onerror = () => {
-    document.getElementById("voiceStatus").textContent =
-      "Voice recognition failed. Please try again.";
-  };
-
-  recognition.start();
+  return response.json();
 }
-let installPrompt=null;
-const installBtn=document.getElementById("installBtn");
+async function showOwner(session){
+  try{
+    await verifyOwner(session);
+    currentSession=session;
+    document.getElementById("loginCard").classList.add("hidden");
+    document.getElementById("ownerArea").classList.remove("hidden");
+    document.getElementById("ownerEmail").textContent=session.user.email||"Authorized Owner";
+    document.getElementById("systemStatus").textContent="● OWNER VERIFIED";
+    document.getElementById("brainStatus").textContent="STATUS: ONLINE API CONNECTED";
+    setAuthStatus("",false);
+  }catch(error){
+    currentSession=null;
+    document.getElementById("ownerArea").classList.add("hidden");
+    document.getElementById("loginCard").classList.remove("hidden");
+    document.getElementById("systemStatus").textContent="● LOGIN REQUIRED";
+    setAuthStatus(error.message+" — check Render environment settings.");
+    await supabaseClient.auth.signOut();
+  }
+}
+document.getElementById("loginForm").addEventListener("submit",async(event)=>{
+  event.preventDefault();
+  const btn=document.getElementById("loginBtn");btn.disabled=true;btn.textContent="PLEASE WAIT...";
+  setAuthStatus("Signing in...",false);
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  btn.disabled=false;btn.textContent="LOGIN";
+  if(error){setAuthStatus(error.message);return;}
+  await showOwner(data.session);
+});
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  await supabaseClient.auth.signOut();currentSession=null;
+  document.getElementById("ownerArea").classList.add("hidden");
+  document.getElementById("loginCard").classList.remove("hidden");
+  document.getElementById("systemStatus").textContent="● SIGNED OUT";
+});
+async function sendMessage(){
+  const input=document.getElementById("prompt");const message=input.value.trim();
+  if(!message||!currentSession)return;
+  addMessage("YOU: "+message,"user");input.value="";
+  const btn=document.getElementById("sendBtn");btn.disabled=true;btn.textContent="...";
+  try{
+    const response=await fetch(API_BASE+"/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
+      body:JSON.stringify({message})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.detail||"AI request failed");
+    addMessage("JARVIS: "+(data.reply||"No response received."),"jarvis");
+  }catch(error){addMessage("JARVIS ERROR: "+error.message,"jarvis");}
+  finally{btn.disabled=false;btn.textContent="SEND";}
+}
+document.getElementById("sendBtn").addEventListener("click",sendMessage);
+document.getElementById("prompt").addEventListener("keydown",event=>{if(event.key==="Enter")sendMessage();});
+document.getElementById("voiceBtn").addEventListener("click",()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){document.getElementById("voiceStatus").textContent="Voice recognition is not supported in this browser.";return;}
+  const recognition=new Recognition();recognition.lang=bengali?"bn-IN":"en-IN";recognition.interimResults=false;
+  document.getElementById("voiceStatus").textContent="Listening...";
+  recognition.onresult=event=>{document.getElementById("prompt").value=event.results[0][0].transcript;document.getElementById("voiceStatus").textContent="Voice received.";sendMessage();};
+  recognition.onerror=()=>{document.getElementById("voiceStatus").textContent="Voice recognition failed. Try again.";};
+  recognition.start();
+});
+(async()=>{
+  document.getElementById("systemStatus").textContent="● CHECKING SESSION";
+  const {data}=await supabaseClient.auth.getSession();
+  if(data.session){await showOwner(data.session);}else{document.getElementById("systemStatus").textContent="● LOGIN REQUIRED";}
+  supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="SIGNED_OUT"){currentSession=null;document.getElementById("ownerArea").classList.add("hidden");document.getElementById("loginCard").classList.remove("hidden");}
+  });
+})();
+let installPrompt=null;const installBtn=document.getElementById("installBtn");
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;installBtn.style.display="inline-block";});
 installBtn.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.style.display="none";});
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
 </script>
 </body>
-      </html>
-      
+</html>
