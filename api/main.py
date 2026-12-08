@@ -1,4 +1,3 @@
-
 import os
 import requests
 from fastapi import FastAPI, HTTPException, Header
@@ -10,9 +9,7 @@ app = FastAPI(title="JARVIS Online AI")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://cleanpulsehousekeeping-cpu.github.io"
-    ],
+    allow_origins=["https://cleanpulsehousekeeping-cpu.github.io"],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
@@ -37,13 +34,9 @@ def verify_owner(authorization: str | None):
     try:
         user_response = requests.get(
             f"{supabase_url}/auth/v1/user",
-            headers={
-                "apikey": anon_key,
-                "Authorization": f"Bearer {token}"
-            },
+            headers={"apikey": anon_key, "Authorization": f"Bearer {token}"},
             timeout=10
         )
-
         if user_response.status_code != 200:
             raise HTTPException(401, "Invalid login")
 
@@ -53,23 +46,17 @@ def verify_owner(authorization: str | None):
 
         owner_response = requests.get(
             f"{supabase_url}/rest/v1/jarvis_owners",
-            params={
-                "user_id": f"eq.{user_id}",
-                "select": "user_id"
-            },
+            params={"user_id": f"eq.{user_id}", "select": "user_id"},
             headers={
                 "apikey": service_key,
                 "Authorization": f"Bearer {service_key}"
             },
             timeout=10
         )
-
         if owner_response.status_code != 200:
             raise HTTPException(503, "Owner verification failed")
-
         if not owner_response.json():
             raise HTTPException(403, "Owner access only")
-
         return user_id
 
     except requests.RequestException:
@@ -79,11 +66,13 @@ def verify_owner(authorization: str | None):
 def home():
     return {"status": "JARVIS Online AI ready"}
 
+@app.get("/owner")
+def owner_status(authorization: str | None = Header(default=None)):
+    user_id = verify_owner(authorization)
+    return {"owner": True, "user_id": user_id}
+
 @app.post("/chat")
-def chat(
-    data: ChatRequest,
-    authorization: str | None = Header(default=None)
-):
+def chat(data: ChatRequest, authorization: str | None = Header(default=None)):
     verify_owner(authorization)
 
     api_key = os.getenv("OPENAI_API_KEY")
@@ -97,6 +86,5 @@ def chat(
             input=data.message
         )
         return {"reply": response.output_text}
-
     except Exception:
         raise HTTPException(502, "AI request failed")
