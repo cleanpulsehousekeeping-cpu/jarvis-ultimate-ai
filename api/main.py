@@ -221,6 +221,7 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
             raise RuntimeError("Fewer than two usable references found. Try a broader topic.")
 
         source_ids = []
+        scholarly_source_ids = []
         for ref in references:
             source_response = requests.post(
                 f"{supabase_url}/rest/v1/jarvis_knowledge_sources?on_conflict=canonical_url",
@@ -242,6 +243,8 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
             rows = source_response.json()
             if rows:
                 source_ids.append(rows[0]["id"])
+                if ref.get("doi"):
+                    scholarly_source_ids.append(rows[0]["id"])
 
         requests.patch(
             f"{supabase_url}/rest/v1/jarvis_learning_runs?id=eq.{run_id}",
@@ -328,9 +331,9 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
         if item_response.status_code not in (200, 201):
             raise RuntimeError(f"Could not save knowledge item (HTTP {item_response.status_code}).")
 
-        if auto_verified and source_ids:
+        if auto_verified and scholarly_source_ids:
             requests.patch(
-                f"{supabase_url}/rest/v1/jarvis_knowledge_sources?id=in.({','.join(source_ids)})",
+                f"{supabase_url}/rest/v1/jarvis_knowledge_sources?id=in.({','.join(scholarly_source_ids)})",
                 headers={**headers, "Prefer": "return=minimal"},
                 json={"verification_status": "verified", "reliability_score": confidence,
                       "notes": "Passed JARVIS automated cross-source evidence threshold; see linked knowledge item."},
