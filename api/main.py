@@ -24,9 +24,7 @@ def verify_owner(authorization: str | None):
 
     supabase_url = os.getenv("SUPABASE_URL")
     anon_key = os.getenv("SUPABASE_ANON_KEY")
-    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-
-    if not all([supabase_url, anon_key, service_key]):
+    if not all([supabase_url, anon_key]):
         raise HTTPException(503, "Owner security not configured")
 
     token = authorization.split(" ", 1)[1]
@@ -44,18 +42,19 @@ def verify_owner(authorization: str | None):
         if not user_id:
             raise HTTPException(401, "Invalid user")
 
-        owner_response = requests.get(
-            f"{supabase_url}/rest/v1/jarvis_owners",
-            params={"user_id": f"eq.{user_id}", "select": "user_id"},
+        owner_response = requests.post(
+            f"{supabase_url}/rest/v1/rpc/is_jarvis_owner",
             headers={
-                "apikey": service_key,
-                "Authorization": f"Bearer {service_key}"
+                "apikey": anon_key,
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json"
             },
+            json={},
             timeout=10
         )
         if owner_response.status_code != 200:
             raise HTTPException(503, "Owner verification failed")
-        if not owner_response.json():
+        if owner_response.json() is not True:
             raise HTTPException(403, "Owner access only")
         return user_id
 
