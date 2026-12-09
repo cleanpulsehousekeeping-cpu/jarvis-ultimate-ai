@@ -99,7 +99,11 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
             timeout=15,
         )
         if run_response.status_code not in (200, 201):
-            raise HTTPException(503, "Could not create learning audit record")
+            print(
+                f"Learning audit insert failed: HTTP {run_response.status_code}: {run_response.text[:1000]}",
+                flush=True
+            )
+            raise HTTPException(503, f"Learning audit insert failed (HTTP {run_response.status_code}). Check Supabase table and Render logs.")
         run_rows = run_response.json()
         run_id = run_rows[0]["id"]
 
