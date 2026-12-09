@@ -106,43 +106,60 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
         run_rows = run_response.json()
         run_id = run_rows[0]["id"]
 
-        # Wikimedia's public MediaWiki API is used instead of Gemini Search Grounding.
-        search_response = requests.get(
-            "https://en.wikipedia.org/w/api.php",
-            params={
-                "action": "query", "list": "search", "srsearch": data.topic,
-                "srlimit": 5, "format": "json", "utf8": 1,
-            },
-            headers={"User-Agent": "JARVIS-Ultimate-KnowledgeResearch/1.0 (educational research)"},
-            timeout=25,
-        )
-        search_response.raise_for_status()
-        search_rows = search_response.json().get("query", {}).get("search", [])
+        # Wikimedia API: use only two requests (search + batched extracts) and back off on HTTP 429.
+        import time
+        import random
+        wiki_url = "https://en.wikipedia.org/w/api.php"
+        wiki_headers = {
+            "User-Agent": "JARVIS-Ultimate-KnowledgeResearch/1.1 (https://github.com/cleanpulsehousekeeping-cpu/jarvis-ultimate-ai)"
+        }
+
+        def wikimedia_get(params):
+            last_response = None
+            for attempt in range(4):
+                last_response = requests.get(wiki_url, params=params, headers=wiki_headers, timeout=30)
+                if last_response.status_code == 429:
+                    retry_after = last_response.headers.get("Retry-After")
+                    try:
+                        wait_seconds = float(retry_after) if retry_after else (3 * (2 ** attempt) + random.uniform(0, 1))
+                    except (TypeError, ValueError):
+                        wait_seconds = 3 * (2 ** attempt) + random.uniform(0, 1)
+                    if attempt < 3:
+                        time.sleep(min(wait_seconds, 30))
+                        continue
+                    raise RuntimeError("Wikipedia is temporarily rate-limiting this server (HTTP 429). Wait 10-15 minutes and try again.")
+                last_response.raise_for_status()
+                return last_response.json()
+            raise RuntimeError("Wikimedia request failed after retries.")
+
+        search_data = wikimedia_get({
+            "action": "query", "list": "search", "srsearch": data.topic,
+            "srlimit": 5, "format": "json", "utf8": 1,
+        })
+        search_rows = search_data.get("query", {}).get("search", [])
+        selected = [
+            {"title": row.get("title", ""), "pageid": row.get("pageid")}
+            for row in search_rows[:5]
+            if row.get("title") and row.get("pageid")
+        ]
         references = []
-        for row in search_rows[:5]:
-            page_title = row.get("title", "")
-            page_id = row.get("pageid")
-            if not page_title or not page_id:
-                continue
-            page_response = requests.get(
-                "https://en.wikipedia.org/w/api.php",
-                params={
-                    "action": "query", "pageids": page_id, "prop": "extracts",
-                    "explaintext": 1, "exintro": 1, "format": "json",
-                },
-                headers={"User-Agent": "JARVIS-Ultimate-KnowledgeResearch/1.0 (educational research)"},
-                timeout=25,
-            )
-            page_response.raise_for_status()
-            pages = page_response.json().get("query", {}).get("pages", {})
-            page = pages.get(str(page_id), {})
-            extract = (page.get("extract") or "").strip()
-            if extract:
-                references.append({
-                    "title": page_title,
-                    "url": "https://en.wikipedia.org/?curid=" + str(page_id),
-                    "extract": extract[:6500],
-                })
+        if selected:
+            page_ids = "|".join(str(row["pageid"]) for row in selected)
+            pages_data = wikimedia_get({
+                "action": "query", "pageids": page_ids, "prop": "extracts",
+                "explaintext": 1, "exintro": 1, "format": "json",
+            })
+            pages = pages_data.get("query", {}).get("pages", {})
+            for row in selected:
+                page_id = row["pageid"]
+                page = pages.get(str(page_id), {})
+                extract = (page.get("extract") or "").strip()
+                if extract:
+                    references.append({
+                        "title": row["title"],
+                        "url": "https://en.wikipedia.org/?curid=" + str(page_id),
+                        "extract": extract[:6500],
+                    })
 
         if len(references) < 2:
             raise RuntimeError("Wikimedia returned fewer than two usable reference pages. Try a broader topic.")
