@@ -3,7 +3,6 @@ import requests
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from openai import OpenAI
 
 app = FastAPI(title="JARVIS Online AI")
 
@@ -74,18 +73,40 @@ def owner_status(authorization: str | None = Header(default=None)):
 def chat(data: ChatRequest, authorization: str | None = Header(default=None)):
     verify_owner(authorization)
 
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise HTTPException(503, "AI key not configured")
+        raise HTTPException(503, "Gemini API key not configured")
 
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     try:
-        client = OpenAI(api_key=api_key)
-        response = client.responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
-            input=data.message
+        response = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json"
+            },
+            json={
+                "contents": [{"role": "user", "parts": [{"text": data.message}]}],
+                "generationConfig": {"maxOutputTokens": 1024}
+            },
+            timeout=60
         )
-        return {"reply": response.output_text}
-    except Exception as exc:
-        # Keep detailed diagnostics in private Render logs; never return secrets to the browser.
-        print(f"OpenAI request failed: {type(exc).__name__}: {str(exc)[:1000]}", flush=True)
-        raise HTTPException(502, "AI request failed. Check Render logs for the server-side diagnostic.")
+        if response.status_code != 200:
+            print(
+                f"Gemini request failed: HTTP {response.status_code}: {response.text[:1200]}",
+                flush=True
+            )
+            raise HTTPException(502, f"Gemini API error ({response.status_code}). Check Render logs.")
+        result = response.json()
+        reply = (
+            result.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text")
+        )
+        if not reply:
+            raise HTTPException(502, "Gemini returned an empty response")
+        return {"reply": reply}
+    except requests.RequestException as exc:
+        print(f"Gemini connection failed: {type(exc).__name__}: {str(exc)[:500]}", flush=True)
+        raise HTTPException(502, "Could not connect to Gemini API. Check Render logs.")
