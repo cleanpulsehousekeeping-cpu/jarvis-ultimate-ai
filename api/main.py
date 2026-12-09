@@ -82,7 +82,7 @@ def collect_scholarly_references(topic: str):
         doi = (doi or "").strip().lower()
         title = (title or "").strip()
         abstract = re.sub(r"<[^>]+>", " ", abstract or "")
-        abstract = re.sub(r"\\s+", " ", abstract).strip()
+        abstract = re.sub(r"\s+", " ", abstract).strip()
         if not title or len(abstract) < 180 or (doi and doi in seen):
             return
         if doi:
@@ -257,8 +257,8 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
 
         academic_dois = {r.get("doi") for r in scholarly_references if r.get("doi")}
         academic_publishers = {r.get("publisher") for r in scholarly_references if r.get("doi") and r.get("publisher")}
-        source_text = "\\n\\n".join(
-            f"SOURCE_ID: {i+1}\\nTITLE: {r['title']}\\nPUBLISHER: {r.get('publisher','Unknown')}\\nYEAR: {r.get('published_at') or 'Unknown'}\\nURL: {r['url']}\\nABSTRACT/EXTRACT: {r['extract']}"
+        source_text = "\n\n".join(
+            f"SOURCE_ID: {i+1}\nTITLE: {r['title']}\nPUBLISHER: {r.get('publisher','Unknown')}\nYEAR: {r.get('published_at') or 'Unknown'}\nURL: {r['url']}\nABSTRACT/EXTRACT: {r['extract']}"
             for i, r in enumerate(references)
         )
         research_prompt = (
@@ -269,9 +269,9 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
             "by at least THREE distinct scholarly works with DOI and at least TWO distinct publishers. "
             "Wikipedia does not count. Duplicate DOI records are not independent. If evidence is thin, "
             "conflicting, or insufficient, do not approve. Never invent facts, quotes, or URLs. "
-            "Separate established science, traditional belief, speculation and opinion. Cite exact URLs.\\n\\n"
-            f"TOPIC: {data.topic}\\nACADEMIC_DOI_COUNT: {len(academic_dois)}"
-            f"\\nACADEMIC_PUBLISHER_COUNT: {len(academic_publishers)}\\n\\n{source_text}"
+            "Separate established science, traditional belief, speculation and opinion. Cite exact URLs.\n\n"
+            f"TOPIC: {data.topic}\nACADEMIC_DOI_COUNT: {len(academic_dois)}"
+            f"\nACADEMIC_PUBLISHER_COUNT: {len(academic_publishers)}\n\n{source_text}"
         )
         model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
         response = requests.post(
@@ -285,13 +285,13 @@ def learn(data: LearnRequest, authorization: str | None = Header(default=None)):
             raise RuntimeError(f"Gemini HTTP {response.status_code}: {response.text[:500]}")
         result = response.json()
         candidate = (result.get("candidates") or [{}])[0]
-        raw_output = "\\n".join(p.get("text", "") for p in candidate.get("content", {}).get("parts", []) if p.get("text"))
+        raw_output = "\n".join(p.get("text", "") for p in candidate.get("content", {}).get("parts", []) if p.get("text"))
         if not raw_output:
             raise RuntimeError("Gemini returned no research text")
         try:
             cleaned = raw_output.strip()
             if cleaned.startswith("```"):
-                cleaned = cleaned.split("\\n", 1)[-1].rsplit("```", 1)[0].strip()
+                cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
             verification = json.loads(cleaned)
         except Exception:
             verification = {"report": raw_output, "verdict": "insufficient", "confidence": 0,
