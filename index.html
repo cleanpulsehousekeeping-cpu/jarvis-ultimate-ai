@@ -61,10 +61,17 @@ main{max-width:1100px;margin:auto;padding:22px}.hero{text-align:center;padding:3
     <section class="grid">
       <div class="card"><h3>🧠 AI BRAIN</h3><p id="brain">Online AI connection is ready for testing.</p><span class="small" id="brainStatus">STATUS: CHECKING</span></div>
       <div class="card"><h3>🔐 OWNER SECURITY</h3><p>Server verifies the signed-in user against the protected Owner registry.</p><span class="small">OWNER VERIFIED BY SERVER</span></div>
-      <div class="card"><h3>📚 KNOWLEDGE</h3><p>Verified-source knowledge library is planned for a later phase.</p><span class="small">NOT CONNECTED YET</span></div>
+      <div class="card"><h3>📚 KNOWLEDGE LIBRARY</h3><p>Owner-only research using Google Search grounding. New research is saved as pending and is not trusted until reviewed.</p><span class="small">RESEARCH DRAFT MODE</span></div>
       <div class="card"><h3>📈 FINANCIAL INTELLIGENCE</h3><p>Portfolio, market and risk analysis system.</p><span class="small">NOT CONNECTED YET</span></div>
       <div class="card"><h3>🧠 MEMORY</h3><p>Long-term memory with secure database storage.</p><span class="small">NOT CONNECTED YET</span></div>
       <div class="card"><h3>⚙️ SELF-LEARNING</h3><p>Test, review and improve approved changes safely.</p><span class="small">DEVELOPMENT PENDING</span></div>
+    </section>
+    <section class="card" style="margin-top:18px">
+      <h3>📚 KNOWLEDGE RESEARCH</h3>
+      <p class="small">গবেষণার বিষয় লিখে শুরু করো। অন্তত দুইটি grounded source না পেলে কিছুই সংরক্ষণ হবে না। সব তথ্য প্রথমে Pending Review থাকবে।</p>
+      <input id="learnTopic" maxlength="300" placeholder="যেমন: Solar energy technology">
+      <button id="learnBtn" type="button">RESEARCH & SAVE DRAFT</button>
+      <p class="notice" id="learnStatus" role="status"></p>
     </section>
     <section class="card" style="margin-top:18px">
       <h3>💬 JARVIS COMMUNICATION</h3>
@@ -166,6 +173,28 @@ async function sendMessage(){
   }catch(error){addMessage("JARVIS ERROR: "+error.message,"jarvis");}
   finally{btn.disabled=false;btn.textContent="SEND";}
 }
+
+async function startLearning(){
+  const topic=document.getElementById("learnTopic").value.trim();
+  const status=document.getElementById("learnStatus");
+  const btn=document.getElementById("learnBtn");
+  if(topic.length<3){status.textContent="কমপক্ষে ৩ অক্ষরের বিষয় লিখো।";return;}
+  if(!currentSession){status.textContent="Owner login required.";return;}
+  btn.disabled=true;btn.textContent="RESEARCHING...";
+  status.textContent="Google Search দিয়ে উৎস খোঁজা হচ্ছে। কিছুক্ষণ লাগতে পারে...";
+  try{
+    const response=await fetch(API_BASE+"/learn",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},
+      body:JSON.stringify({topic})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.detail||"Research failed");
+    status.textContent="Saved as PENDING REVIEW — "+data.sources_found+" sources. এটি এখনও Verified নয়।";
+  }catch(error){status.textContent="ERROR: "+error.message;}
+  finally{btn.disabled=false;btn.textContent="RESEARCH & SAVE DRAFT";}
+}
+document.getElementById("learnBtn").addEventListener("click",startLearning);
 document.getElementById("sendBtn").addEventListener("click",sendMessage);
 document.getElementById("prompt").addEventListener("keydown",event=>{if(event.key==="Enter")sendMessage();});
 document.getElementById("voiceBtn").addEventListener("click",()=>{
