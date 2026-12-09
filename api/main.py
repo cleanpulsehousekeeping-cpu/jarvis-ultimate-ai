@@ -85,5 +85,7 @@ def chat(data: ChatRequest, authorization: str | None = Header(default=None)):
             input=data.message
         )
         return {"reply": response.output_text}
-    except Exception:
-        raise HTTPException(502, "AI request failed")
+    except Exception as exc:
+        # Keep detailed diagnostics in private Render logs; never return secrets to the browser.
+        print(f"OpenAI request failed: {type(exc).__name__}: {str(exc)[:1000]}", flush=True)
+        raise HTTPException(502, "AI request failed. Check Render logs for the server-side diagnostic.")
